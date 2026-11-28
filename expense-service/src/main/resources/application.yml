@@ -1,0 +1,34 @@
+server:
+  port: ${PORT:8082}
+
+spring:
+  application:
+    name: expense-service
+  datasource:
+    # File-based H2 in AUTO_SERVER mode => several instances share ONE database (needed for load balancing).
+    url: ${DB_URL:jdbc:h2:file:~/corporate-finance/expensedb;AUTO_SERVER=TRUE}
+    username: ${DB_USERNAME:sa}
+    password: ${DB_PASSWORD:}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+
+app:
+  jwt:
+    # Must be the SAME value in auth-service and expense-service (min 32 characters for HS256).
+    secret: ${JWT_SECRET:corporate-finance-super-secret-key-change-me-0123456789}
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka/}
+  instance:
+    prefer-ip-address: true
+    instance-id: ${spring.application.name}:${server.port}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
